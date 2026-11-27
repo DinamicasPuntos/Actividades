@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="540" viewBox="0 0 1600 540" role="img" aria-labelledby="t d">
+ <title id="t">Tu esfuerzo se convierte en resultados</title><desc id="d">Banner de ejemplo para el perfil de demostración.</desc>
+ <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#153d4b"/><stop offset="1" stop-color="#117d79"/></linearGradient></defs>
+ <rect width="1600" height="540" rx="24" fill="url(#bg)"/>
+ <circle cx="1420" cy="90" r="300" fill="#71dfc1" opacity=".09"/><circle cx="1320" cy="470" r="220" fill="#71dfc1" opacity=".09"/>
+ <g font-family="Arial,sans-serif"><text x="96" y="102" fill="#9ce9d6" font-size="20" letter-spacing="4">TU ESPACIO DE RESULTADOS</text>
+ <text x="96" y="210" fill="white" font-size="62" font-weight="700">Cada venta cuenta.</text>
+ <text x="96" y="288" fill="white" font-size="62" font-weight="700">Cada logro suma.</text>
+ <text x="98" y="359" fill="#d4ebe9" font-size="28">Consulta tus dinámicas, sigue tu avance</text><text x="98" y="398" fill="#d4ebe9" font-size="28">y descubre los puntos que has ganado.</text>
+ <rect x="98" y="445" width="255" height="38" rx="19" fill="#ffffff" opacity=".12"/><text x="122" y="470" fill="#d4ebe9" font-size="17">Perfil de demostración</text></g>
+ <g transform="translate(1110 165)"><rect width="330" height="235" rx="28" fill="#fff" opacity=".12"/>
+ <path d="M58 172L124 112L182 133L274 55" fill="none" stroke="#a6f3d4" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M222 55H274V107" fill="none" stroke="#a6f3d4" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

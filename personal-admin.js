@@ -55,6 +55,12 @@ globalThis.PersonalUI = (() => {
         if(res.status===401 || res.status===403){localStorage.removeItem('access_token');location.href='index.html?sesion=renovar';throw new Error('Acceso no habilitado.');}
         if(!res.ok)throw new Error('No se pudo comprobar tu perfil. Actualiza la página.');
         const perfil=await res.json();
+        document.getElementById('avisoDemostracion')?.remove();
+        if (perfil.demostracion === true) {
+            const aviso=el('p','Perfil de demostración · Los datos son ficticios.');
+            aviso.id='avisoDemostracion';aviso.className='aviso-demostracion';
+            document.querySelector('main').prepend(aviso);
+        }
         if(!perfil.sincronizado)return;
         localStorage.setItem('cargo_usuario',perfil.cargo);localStorage.setItem('nombre_usuario',perfil.nombre);localStorage.setItem('usuarioSucursal',perfil.punto_venta);
         const validar=async()=>{
