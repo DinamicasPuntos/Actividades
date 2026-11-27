@@ -85,6 +85,13 @@
         return `<section class="dinamica-participantes" aria-label="Alcance y resultados">${renderizarAlcance(datos)}${renderizarRotacion(datos)}</section>`;
     }
 
+    function renderizarPersonal(datos) {
+        if (datos.rotacion_personal === undefined || datos.rotacion_personal === null) return '';
+        const ingresos = datos.unidad === '$';
+        const valor = cantidadReal(datos.rotacion_personal).toLocaleString('es-CO', {maximumFractionDigits: 2});
+        return `<div class="rotacion-personal-pdv"><span>${ingresos ? 'Mis ventas' : 'Mis unidades rotadas'}</span><strong>${ingresos ? '$ ' : ''}${valor}</strong></div>`;
+    }
+
     function renderizarSinCuota(datos, titulo, personal = false) {
         const formato = valor => cantidadReal(valor).toLocaleString('es-CO', {maximumFractionDigits:2});
         const actual = datos.actual ?? datos.actual_general ?? 0;
@@ -105,10 +112,11 @@
             <div class="rotacion-cabecera"><strong>${escapar(titulo)}</strong><span class="participantes-etiqueta">Solo rotación</span></div>
             <p class="rotacion-acumulada"><strong>${formato(actual)}</strong> unidades rotadas</p>
             ${detalle}${equipo}${equipos}${especiales}
+            ${renderizarPersonal(datos)}
             ${globalThis.PuntosDinamica?.renderizar(datos.puntos, personal) || ''}
             ${condicion ? `<p class="rotacion-condicion">${condicion}</p>` : ''}
         </article>`;
     }
 
-    global.ParticipantesDinamica = {normalizar, productosConRotacion, renderizar, renderizarAlcance, renderizarRotacion, renderizarSinCuota};
+    global.ParticipantesDinamica = {normalizar, productosConRotacion, renderizar, renderizarAlcance, renderizarRotacion, renderizarSinCuota, renderizarPersonal};
 })(window);

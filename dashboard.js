@@ -68,7 +68,8 @@ window.onload = async () => {
         tabAdmin.classList.add('hidden');
         tabLideres.classList.remove('hidden');
         tabDinamicas.classList.add('hidden');
-        tabComisiones.classList.add('hidden');
+        tabComisiones.classList.toggle('hidden', cargo !== 'ADMINISTRADOR PDV');
+        if (cargo === 'ADMINISTRADOR PDV') tabLideres.innerHTML = '<i class="fas fa-store" aria-hidden="true"></i> Gestión del PDV';
         switchView('lideres');
     } 
     else {
@@ -109,7 +110,7 @@ async function switchView(view) {
     } else if (view === 'lideres') {
         tabs.lid.classList.add('active');
         views.lid.classList.remove('hidden');
-        document.getElementById('mainLabel').innerText = "Resumen de Zona";
+        document.getElementById('mainLabel').innerText = localStorage.getItem('cargo_usuario') === 'ADMINISTRADOR PDV' ? 'Gestión del PDV' : 'Resumen de Zona';
         document.getElementById('totalGeneral').innerText = "Visualizando...";
         await cargarEquiposLider();
     } else if (view === 'comisiones') {
@@ -509,6 +510,7 @@ async function cargarEquiposLider() {
                         ${s_act.toLocaleString()} / ${s_met.toLocaleString()} (${s_prog.toFixed(1)}%)
                     </div>
                     ${ParticipantesDinamica.renderizarRotacion({...suc, alcance: din.alcance, unidad: din.unidad})}
+                    ${ParticipantesDinamica.renderizarPersonal({...suc, unidad: din.unidad})}
                     ${PuntosDinamica.renderizar(suc.puntos)}
                 </div>`;
             }).join('');

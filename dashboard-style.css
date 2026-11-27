@@ -398,3 +398,6 @@ body { background-color: var(--bg-body); font-family: 'Inter', sans-serif; margi
     #notificacionesAlternarTexto { margin-left: auto; }
     #notificacionesContenido { padding: 0 12px 12px; }
 }
+
+.rotacion-personal-pdv { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-top:14px; padding:12px 16px; border:1px solid #cce7e4; border-radius:12px; background:#eff8f6; color:#185d58; font-size:.9rem; }
+.rotacion-personal-pdv strong { font-size:1.3rem; font-variant-numeric:tabular-nums; }
