@@ -17,12 +17,12 @@ def main():
     try:
         with sync_playwright() as p:
             browser=p.chromium.launch(channel='msedge',headless=True)
-            for width in [1400,390]:
+            for width in [1400,390,320]:
                 page=browser.new_page(viewport={'width':width,'height':1000},locale='es-CO');errors=[]
                 page.on('pageerror',lambda e:errors.append(str(e)))
                 page.add_init_script("""const OriginalDate=Date;window.Date=class extends OriginalDate {
-                    constructor(...a){super(...(a.length?a:['2026-11-27T15:00:00Z']));}
-                    static now(){return new OriginalDate('2026-11-27T15:00:00Z').getTime();}};""")
+                    constructor(...a){super(...(a.length?a:['2026-12-01T15:00:00Z']));}
+                    static now(){return new OriginalDate('2026-12-01T15:00:00Z').getTime();}};""")
                 def responder(route):
                     request=route.request;dest=request.url
                     if dest.startswith(url):route.continue_();return
@@ -40,13 +40,14 @@ def main():
                 page.wait_for_url('**/dashboard.html')
                 expect(page.locator('#userName')).to_have_text('Vendedor de demostración')
                 expect(page.locator('#avisoDemostracion')).to_be_visible()
+                expect(page.locator('#fechaFiltro')).to_have_value('2026-11')
                 expect(page.locator('#tab-admin')).to_be_hidden();expect(page.locator('#tab-lideres')).to_be_hidden()
                 expect(page.locator('#tab-comisiones')).to_be_visible()
                 expect(page.locator('#tableDinamicas .accordion-item')).to_have_count(4)
-                expect(page.locator('#tableDinamicas')).to_contain_text('Familia Bienestar')
-                page.locator('#tableDinamicas .accordion-header').filter(has_text='Impulso diario').click()
-                expect(page.get_by_text('Producto de ejemplo A',exact=True).first).to_be_visible()
-                expect(page.get_by_text('Producto de ejemplo B',exact=True).first).to_be_visible()
+                expect(page.locator('#tableDinamicas')).to_contain_text('ENTEROGERMINA NOVIEMBRE')
+                page.locator('#tableDinamicas .accordion-header').filter(has_text='FARMACOL NOVIEMBRE').click()
+                expect(page.get_by_text('ANARA PICOSULFATO SODICO 5 MG X 20 TABL',exact=True).first).to_be_visible()
+                expect(page.get_by_text('API-FOLT SOLUCION BEBIBLE X 10 FRASCOS',exact=True).first).to_be_visible()
                 page.locator('#notificacionesDesplegar').click()
                 expect(page.locator('#notificacionesLista .notificacion')).to_have_count(2)
                 page.locator('#notificacionesLeerTodas').click()
@@ -55,14 +56,17 @@ def main():
                 page.locator('#tab-comisiones').click()
                 expect(page.locator('#tableBody')).to_contain_text('No hay puntos liquidados')
                 page.locator('button[data-periodo="2026-10"]').click()
-                expect(page.locator('#totalGeneral')).to_contain_text('78.000')
-                expect(page.locator('#tableBody tr')).to_have_count(4)
+                expect(page.locator('#totalGeneral')).to_contain_text('48.000')
+                expect(page.locator('#tableBody tr')).to_have_count(2)
                 page.locator('#tab-dinamicas').click()
                 page.wait_for_function("!document.getElementById('loader').classList.contains('active')")
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
                 imgs=page.locator('.banner-img').evaluate_all('els=>els.map(e=>({ok:e.complete&&e.naturalWidth>0}))')
                 assert imgs and all(x['ok'] for x in imgs)
-                out=ROOT.parent/'respaldos/vendedor_demo_20261127';out.mkdir(exist_ok=True)
+                banner=page.locator('.banner-img:visible').first
+                info=banner.evaluate('e=>({fit:getComputedStyle(e).objectFit,ratio:e.clientWidth/e.clientHeight,natural:e.naturalWidth/e.naturalHeight})')
+                assert info['fit']=='contain' and abs(info['ratio']-info['natural'])<0.02,info
+                out=ROOT.parent/'respaldos/demo_dinamicas_reales_20261127';out.mkdir(exist_ok=True)
                 page.evaluate('window.scrollTo(0,0)')
                 page.screenshot(path=str(out/f'vista-{width}.png'),full_page=True)
                 assert not errors,errors

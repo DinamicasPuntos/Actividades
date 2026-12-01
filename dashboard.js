@@ -40,7 +40,8 @@ window.onload = async () => {
     const ahora = new Date();
     const mes = String(ahora.getMonth() + 1).padStart(2, '0');
     const anio = ahora.getFullYear();
-    document.getElementById('fechaFiltro').value = `${anio}-${mes}`;
+    const periodoDemo = localStorage.getItem('periodo_demostracion') || '';
+    document.getElementById('fechaFiltro').value = /^\d{4}-(0[1-9]|1[0-2])$/.test(periodoDemo) ? periodoDemo : `${anio}-${mes}`;
 
     document.getElementById('userName').innerText = localStorage.getItem('nombre_usuario') || "Empleado";
     document.getElementById('userCedula').innerHTML = `<i class="fas fa-id-card"></i> C.C. ${localStorage.getItem('documento_usuario') || "Sin registro"}`;

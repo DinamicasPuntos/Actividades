@@ -148,6 +148,13 @@ body { background-color: var(--bg-body); font-family: 'Inter', sans-serif; margi
     object-fit: cover;
 }
 
+/* Los banners del tutorial conservan todo el texto en ambas pantallas. */
+.perfil-demostracion .carousel-slides { aspect-ratio: 1600 / 540; }
+.perfil-demostracion .banner-img { object-fit: contain; }
+@media (max-width: 768px) {
+    .perfil-demostracion .carousel-slides { aspect-ratio: 720 / 960; }
+}
+
 /* Flechas de navegación */
 .carousel-btn {
     position: absolute;
