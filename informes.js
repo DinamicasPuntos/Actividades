@@ -37,7 +37,7 @@ globalThis.InformesUI = (() => {
             const params = new URLSearchParams({fecha});
             const dinamicaPdv = tipo?.value === 'pdv';
             const porPdv = !dinamicaPdv && cargo === 'ADMIN' && typeof adminSubVistaActual !== 'undefined' && adminSubVistaActual === 'nacional_pdv';
-            const dinamica = dinamicaPdv ? seleccion.value : cargo === 'ADMIN' ? document.getElementById('adminSelectDinamica').value : '';
+            const dinamica = dinamicaPdv ? seleccion.value : cargo === 'ADMIN' ? document.getElementById('adminSelectDinamica').value : (globalThis.FiltrosDinamicas?.valor('lideres') || '');
             if (dinamica && dinamica !== 'TODAS') params.set('dinamica', dinamica);
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), 120000);

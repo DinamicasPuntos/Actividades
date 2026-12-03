@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="no-referrer">
     <title>Panel de Control | Recolección de puntos</title>
-    <link rel="stylesheet" href="dashboard-style.css?v=20261201-1">
+    <link rel="stylesheet" href="dashboard-style.css?v=20261203-1">
     <link rel="stylesheet" href="design.css?v=20261022-1">
     <link rel="stylesheet" href="banners-admin.css?v=20261103-1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -141,6 +141,7 @@
                     <div class="table-header-grid" style="grid-template-columns: 1fr; margin-bottom: 15px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; text-align: center;">
                         <strong style="color: var(--text-main); font-size: 1.1rem;">Supervisión de Sucursales a Cargo</strong>
                     </div>
+                    <div id="lideresFiltros" class="filtros-dinamicas" hidden></div>
                     <div id="containerLideres">
                     </div>
                 </div>
@@ -149,11 +150,13 @@
                     <div class="table-header-grid" style="grid-template-columns: 1fr; margin-bottom: 15px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; text-align: center;">
                         <strong style="color: var(--text-main); font-size: 1.1rem;">Proceso y metas por actividad</strong>
                     </div>
+                    <div id="dinamicasFiltros" class="filtros-dinamicas" hidden></div>
                     <div id="tableDinamicas">
                     </div>
                 </div>
 
                 <div id="view-comisiones" class="view-section hidden">
+                    <div id="comisionesFiltros" class="filtros-dinamicas" hidden></div>
                     <table class="main-table">
                         <thead>
                             <tr>
@@ -195,9 +198,10 @@
     <script src="personal-admin.js?v=20261201-1"></script>
     <script src="banners-imagenes.js?v=20261001-3"></script>
     <script src="banners-admin.js?v=20261103-1"></script>
-    <script src="informes.js?v=20261020-1"></script>
+    <script src="informes.js?v=20261203-1"></script>
     <script src="puntos-tarjetas.js?v=20261019-1"></script>
     <script src="liquidaciones.js?v=20261120-1"></script>
-    <script src="dashboard.js?v=20261201-1"></script>
+    <script src="filtros-dinamicas.js?v=20261203-1"></script>
+    <script src="dashboard.js?v=20261203-1"></script>
 </body>
 </html>

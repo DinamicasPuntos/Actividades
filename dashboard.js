@@ -445,6 +445,7 @@ function renderizarVistaAdmin(agrupado) {
 // ========================================================
 async function cargarEquiposLider() {
     showLoader();
+    FiltrosDinamicas.ocultar('lideres');
     const token = localStorage.getItem('access_token');
     const fecha = document.getElementById('fechaFiltro').value;
     
@@ -465,18 +466,20 @@ async function cargarEquiposLider() {
         }
 
         const data = await res.json();
-        globalThis.InformesUI?.actualizarDinamicas((data.dinamicas_lider || []).map(d=>d.nombre), fecha);
+        const renderizar = seleccion => {
+        const visibles = (data.dinamicas_lider || []).filter(d => !seleccion || d.nombre === seleccion);
+
         const container = document.getElementById('containerLideres');
         container.innerHTML = "";
 
-        if (!data.dinamicas_lider || data.dinamicas_lider.length === 0) {
+        if (visibles.length === 0) {
             container.innerHTML = `<div style="text-align:center; padding:3rem; color:var(--text-muted)">No hay equipos bajo tu supervisión en este periodo.</div>`;
             document.getElementById('totalGeneral').innerText = "Sin datos";
             return;
         }
 
-        data.dinamicas_lider.forEach(din => {
-            const productoUnico = ParticipantesDinamica.normalizar(din).productos.length === 1;
+        visibles.forEach(din => {
+            const productoUnico = Boolean(seleccion) || ParticipantesDinamica.normalizar(din).productos.length === 1;
             const badgeColor = din.unidad === 'Unds' ? '#087e8b' : '#10b981';
             const textoUnidad = din.unidad === 'Unds' ? 'Unidades Rotadas' : 'Ingresos';
             
@@ -535,8 +538,11 @@ async function cargarEquiposLider() {
                 </div>`;
         });
 
-        document.getElementById('totalGeneral').innerText = "Zona Activa";
+        document.getElementById('totalGeneral').innerText = `${visibles.length} ${visibles.length === 1 ? 'dinámica' : 'dinámicas'}`;
 
+        };
+        globalThis.InformesUI?.actualizarDinamicas((data.dinamicas_lider || []).map(d=>d.nombre), fecha);
+        FiltrosDinamicas.preparar('lideres', (data.dinamicas_lider || []).map(d=>d.nombre), fecha, renderizar);
     } catch (e) {
         console.error(e);
         document.getElementById('containerLideres').innerHTML = `<div style="text-align:center; padding: 2rem; color:#e11d48; font-weight:bold;">⚠️ ${e.message}</div>`;
@@ -550,6 +556,7 @@ async function cargarEquiposLider() {
 // ========================================================
 async function cargarComisiones() {
     showLoader();
+    FiltrosDinamicas.ocultar('comisiones');
     const token = localStorage.getItem('access_token');
     const fecha = document.getElementById('fechaFiltro').value;
     
@@ -570,12 +577,14 @@ async function cargarComisiones() {
         }
 
         const data = await res.json();
+        const renderizar = seleccion => {
+        const visibles = (data.comisiones || []).filter(d => !seleccion || d.laboratorio === seleccion);
         
         let total = 0;
         const tbody = document.getElementById('tableBody');
         tbody.innerHTML = "";
 
-        if(!data.comisiones || data.comisiones.length === 0){
+        if(visibles.length === 0){
             const fila = tbody.insertRow();
             const celda = fila.insertCell();
             celda.colSpan = 2;
@@ -607,7 +616,7 @@ async function cargarComisiones() {
         } else {
             const comisionesAgrupadas = {};
 
-            data.comisiones.forEach(item => {
+            visibles.forEach(item => {
                 const llave = `${item.laboratorio}_${item.unidad_label}`;
 
                 if (!comisionesAgrupadas[llave]) {
@@ -632,6 +641,8 @@ async function cargarComisiones() {
         document.getElementById('mainLabel').innerText = "Total Obtenido";
         document.getElementById('totalGeneral').innerText = `Total: ${total.toLocaleString()}`;
         
+        };
+        FiltrosDinamicas.preparar('comisiones', (data.comisiones || []).map(d=>d.laboratorio), fecha, renderizar);
     } catch (e) { 
         console.error(e); 
         document.getElementById('tableBody').innerHTML = `<tr><td colspan="2" style="text-align:center; color:#e11d48; padding: 20px;">⚠️ ${e.message}</td></tr>`;
@@ -642,6 +653,7 @@ async function cargarComisiones() {
 
 async function cargarDinamicas() {
     showLoader();
+    FiltrosDinamicas.ocultar('dinamicas');
     const token = localStorage.getItem('access_token');
     const fecha = document.getElementById('fechaFiltro').value;
     // 💡 NUEVO: Verificamos si el usuario es de un canal especial (Call Center o Supernumerario)
@@ -667,26 +679,28 @@ async function cargarDinamicas() {
         }
 
         const data = await res.json();
+        const renderizar = seleccion => {
+        const visibles = (data.dinamicas || []).filter(d => !seleccion || d.nombre === seleccion);
         
         const container = document.getElementById('tableDinamicas');
         container.innerHTML = "";
         let totalFaltanteGlobal = 0;
 
-        if(!data.dinamicas || data.dinamicas.length === 0) {
+        if(visibles.length === 0) {
             container.innerHTML = `<div style="text-align:center; padding: 2rem; color:var(--text-muted)">No hay dinámicas activas en este periodo.</div>`;
-            document.getElementById('mainLabel').innerText = "Faltante Total Mes (Personal)";
+            document.getElementById('mainLabel').innerText = seleccion ? "Faltante de la dinámica (Personal)" : "Faltante Total Mes (Personal)";
             document.getElementById('totalGeneral').innerText = "¡COMPLETO!";
             return;
         }
 
-        const agrupadas = data.dinamicas.reduce((acc, curr) => {
+        const agrupadas = visibles.reduce((acc, curr) => {
             if (!acc[curr.nombre]) acc[curr.nombre] = [];
             acc[curr.nombre].push(curr);
             return acc;
         }, {});
 
         for (const [nombreDinamica, productos] of Object.entries(agrupadas)) {
-            const productoUnico = productos.length === 1;
+            const productoUnico = Boolean(seleccion) || productos.length === 1;
             let faltanteDinamica = 0;
             
             const textoUnidadGrupo = productos[0].unidad === 'Unds' ? 'Unidades Rotadas' : 'Ingresos';
@@ -788,16 +802,18 @@ async function cargarDinamicas() {
                 </div>`;
         }
 
-        document.getElementById('mainLabel').innerText = "Faltante Total Mes (Personal)";
+        document.getElementById('mainLabel').innerText = seleccion ? "Faltante de la dinámica (Personal)" : "Faltante Total Mes (Personal)";
         document.getElementById('totalGeneral').innerText = totalFaltanteGlobal > 0 ? `- ${totalFaltanteGlobal.toLocaleString()}` : "¡COMPLETO!";
-        if(data.dinamicas.every(d=>d.sin_cuota)){
-            document.getElementById('mainLabel').innerText='Mi rotación del período';
-            document.getElementById('totalGeneral').innerText=data.dinamicas.reduce((total,d)=>total+Number(d.actual || 0),0).toLocaleString('es-CO')+' unidades';
-        } else if(data.dinamicas.some(d=>d.sin_cuota_individual && !d.sin_cuota)){
+        if(visibles.every(d=>d.sin_cuota)){
+            document.getElementById('mainLabel').innerText=seleccion ? 'Mi rotación en la dinámica' : 'Mi rotación del período';
+            document.getElementById('totalGeneral').innerText=visibles.reduce((total,d)=>total+Number(d.actual || 0),0).toLocaleString('es-CO')+' unidades';
+        } else if(visibles.some(d=>d.sin_cuota_individual && !d.sin_cuota)){
             document.getElementById('mainLabel').innerText='Condición de pago';
             document.getElementById('totalGeneral').innerText='Cumplimiento por PDV';
         }
         
+        };
+        FiltrosDinamicas.preparar('dinamicas', (data.dinamicas || []).map(d=>d.nombre), fecha, renderizar);
     } catch (e) {       
         console.error(e); 
         document.getElementById('tableDinamicas').innerHTML = `<div style="text-align:center; padding: 2rem; color:#e11d48; font-weight:bold;">⚠️ ${e.message}</div>`;
@@ -941,6 +957,8 @@ async function verDinamicaNotificada(aviso) {
         selector.value = aviso.dinamica;
         document.getElementById('adminSearchEntidad').value = '';
         aplicarFiltrosAdmin();
+    } else {
+        FiltrosDinamicas.seleccionar(vista, aviso.dinamica);
     }
     const contenedor = document.getElementById(vista === 'admin' ? 'containerAdmin' : vista === 'lideres' ? 'containerLideres' : 'tableDinamicas');
     const acordeones = [...contenedor.querySelectorAll('.accordion-item')];
