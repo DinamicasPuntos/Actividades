@@ -6,16 +6,29 @@ function showLoader() { document.getElementById('loader').classList.add('active'
 function hideLoader() { document.getElementById('loader').classList.remove('active'); }
 
 async function fetchConTiempo(url, opciones = {}) {
-    const control = new AbortController();
-    const tiempo = setTimeout(() => control.abort(), 60000);
-    try {
-        const respuesta = await fetch(url, {...opciones, signal: control.signal});
-        const cuerpo = await respuesta.blob();
-        return new Response(cuerpo, {status: respuesta.status, headers: respuesta.headers});
-    } catch (error) {
-        if (error.name === 'AbortError') throw new Error('La consulta tardó demasiado. Vuelve a actualizar la vista.');
-        throw error;
-    } finally { clearTimeout(tiempo); }
+    const limite = Date.now() + 150000;
+    const soloLectura = (opciones.method || 'GET').toUpperCase() === 'GET';
+    const mensajeTiempo = 'La consulta tardó demasiado. Vuelve a actualizar la vista.';
+    for (let intento = 0; intento < 2; intento++) {
+        const restante = limite - Date.now();
+        if (restante <= 0) throw new Error(mensajeTiempo);
+        const control = new AbortController();
+        const tiempo = setTimeout(() => control.abort(), restante);
+        try {
+            const respuesta = await fetch(url, {...opciones, signal: control.signal});
+            const cuerpo = await respuesta.blob();
+            if (!(soloLectura && intento === 0 && [502, 503, 504].includes(respuesta.status))) {
+                return new Response(cuerpo, {status: respuesta.status, headers: respuesta.headers});
+            }
+        } catch (error) {
+            if (error.name === 'AbortError') throw new Error(mensajeTiempo);
+            if (!(error instanceof TypeError)) throw error;
+            if (!soloLectura || intento > 0) {
+                throw new Error('No se pudo completar la conexión con el servidor. Intenta actualizar la vista en unos momentos.');
+            }
+        } finally { clearTimeout(tiempo); }
+        await new Promise(resolve => setTimeout(resolve, 1500));
+    }
 }
 
 window.onload = async () => {
