@@ -502,7 +502,7 @@ async function cargarEquiposLider() {
                 tipoStr = din.unidad === 'Unds' ? 'UNIDADES ROTADAS' : 'INGRESOS';
             }
 
-            let htmlSucursales = din.sucursales.map(suc => {
+            const tarjetaSucursal = suc => {
                 if (din.sin_cuota) return ParticipantesDinamica.renderizarSinCuota({...suc, alcance:din.alcance, unidad:din.unidad}, suc.nombre_pdv);
                 const s_falt = suc.faltante || 0;
                 const s_act = suc.actual || 0;
@@ -530,7 +530,10 @@ async function cargarEquiposLider() {
                     ${ParticipantesDinamica.renderizarPersonal({...suc, unidad: din.unidad})}
                     ${PuntosDinamica.renderizar(suc.puntos)}
                 </div>`;
-            }).join('');
+            };
+            const htmlSucursales = globalThis.EquiposCoordinacion && din.sucursales.some(s => Array.isArray(s.pdvs))
+                ? EquiposCoordinacion.renderizar(din, tarjetaSucursal, Boolean(seleccion))
+                : din.sucursales.map(tarjetaSucursal).join('');
 
             container.innerHTML += `
                 <div class="accordion-item ${productoUnico ? 'accordion-item--directa active' : ''}">
@@ -541,7 +544,7 @@ async function cargarEquiposLider() {
                             <span style="background: ${badgeColor}20; color: ${badgeColor}; padding: 4px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase;">${tipoStr.toUpperCase()}</span>
                         </div>
                         <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">
-                            ${din.sucursales.length} Registros
+                            ${din.sucursales.reduce((total, s) => total + (Array.isArray(s.pdvs) ? s.pdvs.length : 1), 0)} PDV
                         </div>
                     </div>
                     <div class="accordion-content" style="padding: 15px; background: #f8fafc;">
