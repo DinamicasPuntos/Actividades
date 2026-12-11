@@ -7,7 +7,7 @@ globalThis.PuntosDinamica = (() => {
         const tarifas = datos.tarifas || [];
         const valores = [...new Set(tarifas.map(t => `${t.tipo}|${t.valor}`))];
         const tarifa = t => t.tipo === 'Porcentaje venta' ? `${formato(t.valor)} % de las ventas` : `${formato(t.valor)} pts por unidad`;
-        const detalle = valores.length === 1 ? escapar(tarifa(tarifas[0]))
+        const detalle = datos.escalonado ? '5 % o 10 % según la rotación de cada referencia en el PDV' : valores.length === 1 ? escapar(tarifa(tarifas[0]))
             : tarifas.map(t => `<span>${escapar(t.producto)}: <b>${escapar(tarifa(t))}</b></span>`).join('');
         const porcentaje = tarifas.some(t => t.tipo === 'Porcentaje venta');
         const titulo = personal ? 'Puntos por tus ventas' : 'Puntos por ventas del equipo';

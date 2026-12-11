@@ -69,7 +69,14 @@
         const dinero = datos.unidad === '$';
         const formato = valor => cantidadReal(valor).toLocaleString('es-CO', dinero
             ? {style:'currency', currency:'COP', maximumFractionDigits:2} : {maximumFractionDigits:2});
-        const nombre = p => `<span>${escapar(p.nombre || p.codigo)}</span>${p.nombre && p.codigo ? `<small>${escapar(p.codigo)}</small>` : ''}`;
+        const escala = p => {
+            const codigo = p.codigo || normalizar(datos).productos.find(x => x.nombre === p.nombre)?.codigo;
+            const regla = datos.escalas_referencias?.[codigo];
+            if (!regla) return '';
+            const bajo = Number(regla.minimo_5), alto = Number(regla.minimo_10);
+            return `<small>${bajo < alto ? `${bajo}–${alto - 1} und: 5 % · ` : ''}Desde ${alto} und: 10 %</small>`;
+        };
+        const nombre = p => `<span>${escapar(p.nombre || p.codigo)}</span>${p.nombre && p.codigo ? `<small>${escapar(p.codigo)}</small>` : ''}${escala(p)}`;
         if (productos.length === 1) {
             const producto = productos[0];
             return `<div class="rotacion-directa"><div class="producto-identidad">${nombre(producto)}</div>
@@ -104,7 +111,7 @@
             ? `<p>Ventas del PDV: <strong>${formato(datos.actual_pdv)}</strong> unidades</p>` : '';
         const especiales = datos.actual_call !== undefined
             ? `<p>Call center: ${formato(datos.actual_call)} · Supernumerarios: ${formato(datos.actual_super)}</p>` : '';
-        const condicion = minimo ? (porReferencia
+        const condicion = datos.escalas_referencias ? 'Porcentaje según la rotación de cada referencia en el mismo PDV.' : minimo ? (porReferencia
             ? `Cada referencia debe alcanzar al menos ${formato(minimo)} unidades en el mismo PDV para generar pago.`
             : `Pago cuando el PDV alcance al menos ${formato(minimo)} unidades en esta dinámica.`)
             : '';
