@@ -16,5 +16,8 @@ with sync_playwright() as p:
     assert '3–2' not in html
     tarjeta=page.evaluate('(d)=>PuntosDinamica.renderizar(d)',dict(escalonado=True,disponible=True,puntos_estimados=100,puntos_pendientes=0,facturado=1000,tarifas=[]))
     assert '5 % o 10 %' in tarjeta
+    ingresos=page.evaluate('(d)=>ParticipantesDinamica.renderizarSinCuota(d,"BENET",true)',dict(
+        unidad='$',actual=119000,actual_pdv=200000,alcance=dict(tipo='marca',nombre='BENET-HAKA')))
+    assert 'en ventas' in ingresos and 'unidades' not in ingresos and '$' in ingresos
     browser.close()
 print('Escalas: tramos por referencia y tarjeta de puntos verificados.')
